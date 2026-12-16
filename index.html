@@ -78,7 +78,7 @@
 		function setHigh()
 		{
 			sv();
-			$("cv").height = $("hi").value = high = $("sh").height;
+			$("cv").height = $("sh").height;
 			$("cv").width = wdt = $("sh").width / col;
 			for (let i = 0; i < 5; i++)
 				wd[i] = Math.floor(wdt * i / 4);
@@ -96,6 +96,7 @@
 			low = $("lo").value = 0;
 			speed = $("sp").value = 0;
 			setTimeout(setHigh, 16);
+			$("hi").value = high = $("sh").height;
 			rs();
 		}
 		function main()
@@ -293,7 +294,7 @@
 				if (b)
 				{
 					$("sh").src = b;
-					$("cv").height = $("sh").height;
+					setTimeout(setHigh, 16);
 				}
 				rs();
 			}
