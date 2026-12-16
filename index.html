@@ -1,0 +1,319 @@
+<!DOCTYPE html>
+<html>
+<head>
+	<title>:3</title>
+	<style>
+		body
+		{
+			background-color: black;
+			text-align: center;
+			font-family: monospace;
+			color: white;
+			display: flexbox;
+			flex-direction: row;
+		}
+		#main
+		{
+			text-align: left;
+			position: fixed;
+			left: 0;
+			top: 0;
+		}
+		#main > *
+		{
+			margin: 1px;
+			font-size: 6px;
+		}
+		#main > * > *
+		{
+			width: 40px;
+			font-size: 6px;
+		}
+	</style>
+</head>
+<body onload="load()">
+	<div id="main">
+		<input type="file" id="im" accept=".png">
+		<p><input type="text" id="cl"> columns</p>
+		<p><input type="text" id="sp"> speed</p>
+		<p><input type="text" id="hi"> start</p>
+		<p><input type="text" id="lo"> end</p>
+		<p><input type="text" id="of"> offset</p>
+		<p>position: <span id="ps">0</span></p>
+		<p><span id="pause"></span> paused</p>
+		<p>key 1: <button id="l1"></button></p>
+		<p>key 2: <button id="l2"></button></p>
+		<p>key 3: <button id="l3"></button></p>
+		<p>key 4: <button id="l4"></button></p>
+		<p>reset: <button id="lr"></button></p>
+		<p>pause: <button id="lp"></button></p>
+	</div>
+	<img id="sh">
+	<canvas id="cv"></canvas>
+	<script>
+		let time = Date.now(), pos = 0, offset, speed, mult = 0, t = 0, high, low, wdt = 0, col, k1 = "s", k2 = "d", k3 = "j", k4 = "k", kr = "r", kp = "p", lk1, lk2, lk3, lk4;
+		const wd = [0, 0, 0, 0, 0];
+		function sv()
+		{
+			localStorage.data = JSON.stringify([speed, mult, low, high, k1, k2, k3, k4, kr, kp, col, wdt, offset]);
+		}
+		function $(id)
+		{
+			return document.getElementById(id);
+		}
+		const ct = $("cv").getContext("2d");
+		function rs()
+		{
+			if (speed < 0)
+				t = pos = high;
+			else
+				t = pos = low;
+			time = Date.now();
+		}
+		function nrs()
+		{
+			time = Date.now();
+			pos = t;
+		}
+		function setHigh()
+		{
+			sv();
+			$("cv").height = $("hi").value = high = $("sh").height;
+			$("cv").width = wdt = $("sh").width / col;
+			for (let i = 0; i < 5; i++)
+				wd[i] = Math.floor(wdt * i / 4);
+		}
+		function image()
+		{
+			let reader = new FileReader();
+			reader.onload = function()
+			{
+				localStorage.src = $("sh").src = reader.result;
+			};
+			reader.readAsDataURL($("im").files[0])
+			mult = 0;
+			pause.innerHTML = "";
+			low = $("lo").value = 0;
+			speed = $("sp").value = 0;
+			setTimeout(setHigh, 16);
+			rs();
+		}
+		function main()
+		{
+			ct.fillStyle = "white";
+			if (!mult)
+				return;
+			t = Math.round(pos + (Date.now() - time) * speed);
+			$("ps").innerHTML = t;
+			if (t >= low && t <= high)
+				window.scroll(0, t);
+			else
+				rs();
+			if (lk1)
+			{
+				ct.fillRect(wd[0], offset + t, wd[1] - wd[0], lk1 - t);
+				lk1 = t;
+			}
+			if (lk2)
+			{
+				ct.fillRect(wd[1], offset + t, wd[2] - wd[1], lk2 - t);
+				lk2 = t;
+			}
+			if (lk3)
+			{
+				ct.fillRect(wd[2], offset + t, wd[3] - wd[2], lk3 - t);
+				lk3 = t;
+			}
+			if (lk4)
+			{
+				ct.fillRect(wd[3], offset + t, wd[4] - wd[3], lk4 - t);
+				lk4 = t;
+			}
+		}
+		function key(e)
+		{
+			if (e.key == kr)
+			{
+				ct.clearRect(0, 0, $("cv").width, $("cv").height);
+				rs();
+			}
+			if (e.key == kp)
+			{
+				if (mult)
+				{
+					mult = 0;
+					pause.innerHTML = "";
+				}
+				else
+				{
+					mult = 1;
+					pause.innerHTML = "not";
+				}
+				sv();
+				nrs();
+			}
+			if (e.key == k1 && !lk1)
+				lk1 = t;
+			if (e.key == k2 && !lk2)
+				lk2 = t;
+			if (e.key == k3 && !lk3)
+				lk3 = t;
+			if (e.key == k4 && !lk4)
+				lk4 = t;
+		}
+		function keyUp(e)
+		{
+			if (e.key == k1)
+				lk1 = 0;
+			if (e.key == k2)
+				lk2 = 0;
+			if (e.key == k3)
+				lk3 = 0;
+			if (e.key == k4)
+				lk4 = 0;
+		}
+		function spd()
+		{
+			pos = t;
+			time = Date.now();
+			let c = parseFloat($("sp").value);
+			if (c)
+				speed = c;
+			sv();
+		}
+		function hid()
+		{
+			pos = t;
+			time = Date.now();
+			let c = parseInt($("hi").value);
+			if (c >= 0 && c <= $("sh").height)
+				high = c;
+			sv();
+		}
+		function lod()
+		{
+			pos = t;
+			time = Date.now();
+			let c = parseInt($("lo").value);
+			if (c >= 0 && c <= $("sh").height)
+				low = c;
+			sv();
+		}
+		function ofd()
+		{
+			pos = t;
+			time = Date.now();
+			let c = parseInt($("of").value);
+			if (c == 0 || c)
+				offset = c;
+			sv();
+		}
+		function cld()
+		{
+			pos = t;
+			time = Date.now();
+			let c = parseInt($("cl").value);
+			if (c > 0 && $("sh").width)
+			{
+				col = c;
+				$("cv").width = wdt = $("sh").width / c;
+				for (let i = 0; i < 5; i++)
+					wd[i] = Math.floor(wdt * i / 4);
+			}
+			sv();
+		}
+		function ch1(e)
+		{
+			k1 = $("l1").innerHTML = e.key;
+			sv();
+		}
+		function ch2(e)
+		{
+			k2 = $("l2").innerHTML = e.key;
+			sv();
+		}
+		function ch3(e)
+		{
+			k3 = $("l3").innerHTML = e.key;
+			sv();
+		}
+		function ch4(e)
+		{
+			k4 = $("l4").innerHTML = e.key;
+			sv();
+		}
+		function chr(e)
+		{
+			kr = $("lr").innerHTML = e.key;
+			sv();
+		}
+		function chp(e)
+		{
+			kp = $("lp").innerHTML = e.key;
+			sv();
+		}
+		function load()
+		{
+			col = $("cl").value = 1;
+			speed = $("sp").value = 0;
+			low = $("lo").value = 0;
+			high = $("hi").value = 0;
+			offset = $("of").value = 0;
+			k1 = $("l1").innerHTML = "s";
+			k2 = $("l2").innerHTML = "d";
+			k3 = $("l3").innerHTML = "j";
+			k4 = $("l4").innerHTML = "k";
+			kr = $("lr").innerHTML = "r";
+			kp = $("lp").innerHTML = "p";
+			try
+			{
+				let b = JSON.parse(localStorage.data);
+				if (b)
+				{
+					speed = $("sp").value = b[0];
+					mult = b[1];
+					if (mult)
+						$("pause").innerHTML = "not";
+					else
+						$("pause").innerHTML = "";
+					high = $("hi").value = b[3];
+					k1 = $("l1").innerHTML = b[4];
+					k2 = $("l2").innerHTML = b[5];
+					k3 = $("l3").innerHTML = b[6];
+					k4 = $("l4").innerHTML = b[7];
+					kr = $("lr").innerHTML = b[8];
+					kp = $("lp").innerHTML = b[9];
+					col = $("cl").value = b[10];
+					wdt = $("cv").width = b[11];
+					offset = $("of").value = b[12];
+					for (let i = 0; i < 5; i++)
+						wd[i] = Math.floor(wdt * i / 4);
+				}
+				b = localStorage.src;
+				if (b)
+				{
+					$("sh").src = b;
+					$("cv").height = $("sh").height;
+				}
+				rs();
+			}
+			catch (e) {}
+		}
+		setInterval(main, 16);
+		document.body.addEventListener("keydown", key);
+		document.body.addEventListener("keyup", keyUp);
+		$("l1").addEventListener("keydown", ch1);
+		$("l2").addEventListener("keydown", ch2);
+		$("l3").addEventListener("keydown", ch3);
+		$("l4").addEventListener("keydown", ch4);
+		$("lr").addEventListener("keydown", chr);
+		$("lp").addEventListener("keydown", chp);
+		$("im").addEventListener("change", image);
+		$("sp").addEventListener("change", spd);
+		$("hi").addEventListener("change", hid);
+		$("lo").addEventListener("change", lod);
+		$("of").addEventListener("change", ofd);
+		$("cl").addEventListener("change", cld);
+	</script>
+</body>
+</html>
